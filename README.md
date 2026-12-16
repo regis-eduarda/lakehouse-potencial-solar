@@ -129,3 +129,5 @@ databricks bundle run -t dev pipeline_potencial_solar
 
 A Open-Meteo não usa chave, então **não há nenhuma credencial neste repositório nem no histórico do git**.
 O `.gitignore` bloqueia `.env`, `.databrickscfg` e a pasta `.databricks/` do bundle.
+
+Pipeline executado no Databricks Free Edition (run 1016494751840143).
