@@ -1,0 +1,8 @@
+# artefatos do bundle (gerados no deploy)
+.databricks/
+# nunca versionar segredos / configs locais
+.env
+*.env
+.databrickscfg
+__pycache__/
+.DS_Store
