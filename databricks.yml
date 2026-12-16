@@ -1,0 +1,76 @@
+bundle:
+  name: lakehouse_potencial_solar
+
+variables:
+  catalogo:
+    description: Catálogo do Unity Catalog onde ficam bronze, silver e gold
+    default: solar
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+resources:
+  jobs:
+    pipeline_potencial_solar:
+      name: pipeline_potencial_solar
+      description: "API Open-Meteo -> landing -> bronze -> silver -> gold: potencial solar de cidades brasileiras"
+      max_concurrent_runs: 1
+
+      # Parâmetros do Job: chegam como widgets em todos os notebooks
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: cidades
+          default: '["fortaleza","petrolina","brasilia","sao_paulo","porto_alegre","manaus"]'
+        - name: data_inicio
+          default: "2023-01-01"
+        - name: data_fim
+          default: "2025-12-31"
+
+      # Sem cluster declarado: no Free Edition as tasks rodam em serverless.
+      tasks:
+        - task_key: setup_catalogo
+          notebook_task:
+            notebook_path: ./src/00_setup_catalogo.py
+
+        - task_key: extracao_landing
+          depends_on:
+            - task_key: setup_catalogo
+          for_each_task:
+            inputs: "{{job.parameters.cidades}}"
+            concurrency: 2
+            task:
+              task_key: extracao_landing_cidade
+              notebook_task:
+                notebook_path: ./src/01_extracao_landing.py
+                base_parameters:
+                  cidade: "{{input}}"
+
+        - task_key: bronze
+          depends_on:
+            - task_key: extracao_landing
+          for_each_task:
+            inputs: "{{job.parameters.cidades}}"
+            concurrency: 2
+            task:
+              task_key: bronze_cidade
+              notebook_task:
+                notebook_path: ./src/02_bronze.py
+                base_parameters:
+                  cidade: "{{input}}"
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ./src/03_silver.py
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ./src/04_gold.py
+            base_parameters:
+              performance_ratio: "0.75"
