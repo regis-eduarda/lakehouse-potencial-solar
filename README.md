@@ -83,6 +83,8 @@ Manaus 3, Brasília 2, Petrolina 1 — as cidades do Sul/Sudeste concentram os d
 
 Run `1016494751840143` (15/12/2026): 5 tasks com sucesso em 3m22s.
 
+![Run do Job com todas as tasks verdes](docs/run_job.png)
+
 | Conferência | Resultado |
 |---|---|
 | Landing × API | 1.096 dias esperados = 1.096 recebidos, em cada uma das 6 cidades |
@@ -131,3 +133,9 @@ A Open-Meteo não usa chave, então **não há nenhuma credencial neste reposit�
 O `.gitignore` bloqueia `.env`, `.databrickscfg` e a pasta `.databricks/` do bundle.
 
 Pipeline executado no Databricks Free Edition (run 1016494751840143).
+
+## Onde travou
+
+- **Git no Windows:** o `git init` falhou na primeira pasta do projeto por causa do limite de tamanho de caminho do Windows (`Filename too long`). Resolvido com `core.longpaths = true`.
+- **Login no Databricks Free Edition:** a primeira tentativa de login deu erro ("We've encountered an error logging you in"); funcionou na tentativa seguinte.
+- **Commit pela Git folder:** para o Databricks conseguir fazer push no repositório, foi preciso instalar o app do Databricks no GitHub (Linked accounts → Configure in GitHub), liberando só este repositório.
