@@ -58,7 +58,7 @@ solar.gold.ranking_potencial_solar  cidade × ano
 Regras escritas depois de olhar o dado das 6 cidades (radiação entre 0,9 e 32,5 MJ/m², máximas entre 9,4 e 39 °C,
 nenhum nulo, e 85 dias com `sunshine_duration = 0`).
 
-| Regra | Ação | Linhas que violam* |
+| Regra | Ação | Linhas que violam |
 |---|---|---|
 | R1 chave `(cidade, data)` nula ou repetida numa mesma extração | **Job falha** | 0 |
 | R2 radiação nula, negativa ou > 45 MJ/m² (acima do teto físico para o Brasil) | **sai da Silver** | 0 |
@@ -66,7 +66,8 @@ nenhum nulo, e 85 dias com `sunshine_duration = 0`).
 | R4 mínima > máxima ou temperatura fora de [-10, 50] °C | **fica com marca** `fl_temperatura_suspeita` | 0 |
 | R5 dia sem nenhum sol direto (`sunshine_duration = 0`) | **fica com marca** `fl_sem_sol_direto` — é **dado bom**: a API só conta como sol o tempo com radiação direta > 120 W/m², e num dia encoberto ainda há radiação difusa (ex.: Fortaleza, 01/01/2024: 0 s de sol e 7,96 MJ/m²) | 85 |
 
-\* valores do perfil feito antes do primeiro run; o notebook imprime a contagem a cada execução.
+Contagens do run de 15/12/2026. Os 85 dias da R5 por cidade: Porto Alegre 58, São Paulo 16, Fortaleza 5,
+Manaus 3, Brasília 2, Petrolina 1 — as cidades do Sul/Sudeste concentram os dias totalmente encobertos.
 
 ## Conferências
 
@@ -78,18 +79,30 @@ nenhum nulo, e 85 dias com `sunshine_duration = 0`).
 | Gold × Silver | soma da radiação e número de dias das duas Gold = Silver |
 | Idempotência | o notebook da Silver roda o MERGE **duas vezes**; o segundo tem que mexer em **0 linhas** (`assert`) |
 
-## Resultado esperado
+## Resultado do run
+
+Run `1016494751840143` (15/12/2026): 5 tasks com sucesso em 3m22s.
+
+| Conferência | Resultado |
+|---|---|
+| Landing × API | 1.096 dias esperados = 1.096 recebidos, em cada uma das 6 cidades |
+| Bronze | 6.576 linhas, todas dentro do escopo, 0 fora |
+| Silver × Bronze | 6.576 chaves distintas − 0 removidas = 6.576 linhas na Silver |
+| 1º MERGE | 6.576 inseridas, 0 atualizadas |
+| 2º MERGE | **0 linhas** mexidas |
+| Gold × Silver | 36.035,2 kWh/m² e 6.576 dias nas três tabelas |
 
 | Cidade | HSP média (kWh/m²/dia) | Geração estimada de 1 kWp (kWh/ano, PR 0,75) |
 |---|---|---|
-| Fortaleza | 6,11 | ~1.670 |
-| Petrolina | 5,93 | ~1.620 |
-| Brasília | 5,72 | ~1.570 |
-| Manaus | 5,38 | ~1.470 |
-| São Paulo | 5,08 | ~1.390 |
-| Porto Alegre | 4,66 | ~1.280 |
+| Fortaleza | 6,11 | 1.675 |
+| Petrolina | 5,93 | 1.625 |
+| Brasília | 5,72 | 1.566 |
+| Manaus | 5,38 | 1.474 |
+| São Paulo | 5,08 | 1.391 |
+| Porto Alegre | 4,66 | 1.277 |
 
-Fortaleza tem o maior potencial solar dos três anos; Porto Alegre, o menor.
+**Resposta:** Fortaleza tem o maior potencial solar dos três anos — 1 kWp gera ~31% mais que em Porto Alegre.
+O pico de Fortaleza é de setembro a novembro (6,8–6,9 kWh/m²/dia) e o vale de março a junho (~5,5), na estação de chuvas.
 
 ## O Job (`databricks.yml`)
 
